@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Control Inteligente - V4 Suite</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js para gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="dashboard-page">
+
+    <!-- Navbar V4 con Controles Extra -->
+    <nav class="navbar">
+        <div class="logo">
+            <img src="iconovaquerita.png" alt="Logo Vaquerita" style="height: 40px; margin-right: 10px; border-radius: 4px; object-fit: contain;">
+            Sistema de Flotillas Pro
+        </div>
+        <div class="nav-controls">
+            <!-- Interruptor Dark / Light Mode -->
+            <button id="theme-toggle" class="btn-icon" title="Cambiar Tema Nocturno">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+            
+            <!-- Botón Oculto de Input File para Importar CSV -->
+            <input type="file" id="csv-file-input" accept=".csv" class="hidden">
+            <button class="btn-secondary" onclick="document.getElementById('csv-file-input').click()" title="Cargar Inventario Nuevo">
+                <i class="fa-solid fa-upload"></i> Importar Masivo
+            </button>
+
+            <!-- Boton de Exportar -->
+            <button class="btn-secondary" onclick="exportToCSV()" title="Descargar como Excel">
+                <i class="fa-solid fa-download"></i> Exportar
+            </button>
+            
+            <button id="logout-btn" class="btn-secondary"><i class="fa-solid fa-sign-out-alt"></i></button>
+        </div>
+    </nav>
+
+    <main class="dashboard-container">
+        
+        <!-- DASHBOARD HERO V4 (Graficas + Numeros) -->
+        <div class="dashboard-hero">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <i class="fa-solid fa-car"></i>
+                    <div>
+                        <h3 id="stat-total">0</h3>
+                        <p>Total Vehículos</p>
+                    </div>
+                </div>
+                <div class="stat-card stat-success">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <div>
+                        <h3 id="stat-active">0</h3>
+                        <p>Activos (Ruta)</p>
+                    </div>
+                </div>
+                <div class="stat-card stat-danger">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <div>
+                        <h3 id="stat-taller">0</h3>
+                        <p>En Mantenimiento</p>
+                    </div>
+                </div>
+                <div class="stat-card stat-warning">
+                    <i class="fa-solid fa-oil-can"></i>
+                    <div>
+                        <h3 id="stat-preventivo">0</h3>
+                        <p>Requiere Preventivo</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chart-container white-card">
+                <canvas id="flotaChart"></canvas>
+            </div>
+        </div>
+
+        <div class="dashboard-controls">
+            <div class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="search-input" placeholder="Buscar por modelo, placas o estado..." onkeyup="filterData()">
+            </div>
+            
+            <button class="btn-primary btn-primary-inline" onclick="openVehicleModal()">
+                <i class="fa-solid fa-plus"></i> Ingresar Vehículo
+            </button>
+        </div>
+
+        <div class="vehicles-grid" id="vehicles-grid">
+            <!-- Rellenado con Javascript -->
+        </div>
+    </main>
+
+    <!-- Sistema de Notificaciones Flotantes -->
+    <div id="toast-container"></div>
+
+    <!-- MODAL 1: Formulario Principal -->
+    <div class="modal-overlay hidden" id="vehicle-modal">
+        <div class="white-card modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3 id="modal-title"><i class="fa-solid fa-pen-to-square"></i> Registrar Vehículo</h3>
+                <button class="btn-close" onclick="closeModals()">&times;</button>
+            </div>
+            <form id="vehicle-form">
+                <input type="hidden" id="veh-id">
+
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>Modelo del Automotor *</label>
+                        <input type="text" id="veh-model" placeholder="Ej. Ford Transit 2024" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Año de Salida *</label>
+                        <input type="number" id="veh-year" placeholder="2024" min="1980" max="2100" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Placas (Ej. JSK-1234 o MZX-999) *</label>
+                        <!-- Forzamos un pattern HTML como validación auxiliar -->
+                        <input type="text" id="veh-plate" placeholder="AAA-0000" pattern="^[a-zA-Z0-9-]{6,8}$" title="Se admiten 6 a 8 letras, números o guiones" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Kilometraje Actual *</label>
+                        <input type="number" id="veh-km" placeholder="KMs Recorridos (Números)" min="0" required>
+                    </div>
+                </div>
+
+                <div class="input-group" style="margin-top: 5px;">
+                    <label>Enlace Directo Foto (URL)</label>
+                    <input type="url" id="veh-image" placeholder="https://sitio.com/imagen.jpg">
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModals()">Cancelar</button>
+                    <button type="submit" class="btn-primary btn-primary-inline"><i class="fa-solid fa-floppy-disk"></i> Guardar Base</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Mandar a Mantenimiento -->
+    <div class="modal-overlay hidden" id="maintenance-modal">
+        <div class="white-card modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-triangle-exclamation"></i> Diagnóstico de Falla</h3>
+                <button class="btn-close" onclick="closeModals()">&times;</button>
+            </div>
+            <input type="hidden" id="maint-car-id">
+            <div class="input-group">
+                <label>Razón de Ingreso</label>
+                <select id="maint-type">
+                    <option value="Servicio Preventivo (Aceite/Filtros)">⚙️ Servicio Preventivo Básico</option>
+                    <option value="Mecánica General Motor">🔧 Mecánica Motor / Frenos</option>
+                    <option value="Sistema Eléctrico">⚡ Problema Eléctrico o Batería</option>
+                    <option value="Hojalatería y Pintura">🪛 Choque / Hojalatería</option>
+                    <option value="Cambio Neumáticos">🛞 Pinchazo / Llantas</option>
+                </select>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModals()">Cancelar</button>
+                <button class="btn-danger btn-primary-inline" onclick="confirmMaintenance()"><i class="fa-solid fa-truck-medical"></i> Ingresar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Bitácora e Historial Clínico (NUEVO V4) -->
+    <div class="modal-overlay hidden" id="history-modal">
+        <div class="white-card modal-content" style="max-width: 700px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-clipboard-list"></i> Historial de Servicio</h3>
+                <button class="btn-close" onclick="closeModals()">&times;</button>
+            </div>
+            <div class="historial-info">
+                <p>Mostrando el listado histórico de intervenciones para:</p>
+                <h4 id="history-car-name" style="color: var(--primary-blue); margin-bottom: 15px;">-</h4>
+            </div>
+            
+            <div class="table-container">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Motivo en Taller</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-table-body">
+                        <!-- El historial se renderea acá -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-primary" onclick="closeModals()">Entendido</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Carga la lógica masiva -->
+    <script src="app.js"></script>
+</body>
+</html>

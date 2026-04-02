@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso Corporativo - Sistema de Vehículos</title>
+    <!-- Enlazado CSS Claro y Profesional -->
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="login-page">
+    
+    <!-- Contenedor general del inicio de sesión -->
+    <div class="login-container">
+        <!-- Tarjeta blanca estructurada -->
+        <div class="white-card">
+            <!-- Inserción del logotipo de la empresa -->
+            <img src="iconovaquerita.png" alt="Logotipo Corporativo Vaquerita" style="width: 100px; height: auto; margin-bottom: 15px; border-radius: 8px;">
+            
+            <h2>Gestión de Flotilla</h2>
+            <p class="subtitle">Módulo Administrativo Seguro</p>
+            
+            <form id="login-form">
+                <!-- Usuario -->
+                <div class="input-group">
+                    <label for="username">Identificador de Usuario</label>
+                    <input type="text" id="username" placeholder="Ej. ADMIN-01" required>
+                </div>
+                
+                <!-- Contraseña -->
+                <div class="input-group">
+                    <label for="password">Contraseña Corporativa</label>
+                    <input type="password" id="password" placeholder="Tu contraseña" required>
+                </div>
+
+                <div id="error-message" class="error-text hidden">Credenciales inválidas.</div>
+                
+                <button type="submit" class="btn-primary">Iniciar Sesión</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Script de lógica -->
+    <script src="app.js"></script>
+</body>
+</html>
